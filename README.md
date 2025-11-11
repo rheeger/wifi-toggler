@@ -127,6 +127,29 @@ rm /tmp/wifi_toggle.log /tmp/wifi_toggle.out /tmp/wifi_toggle.err
    - If Ethernet is inactive and Wi-Fi is off → turns Wi-Fi **on**
 4. All state changes are logged to `/tmp/wifi_toggle.log`
 
+## Testing
+
+The project includes a comprehensive test suite with 28 automated tests:
+
+```bash
+# Run all tests (unit + integration + edge cases)
+./test/test_wifi_toggler.sh
+
+# Visual demo of behavior
+./test/simulate_network_events.sh
+
+# Interactive simulation
+./test/simulate_network_events.sh --interactive
+```
+
+**Test coverage includes:**
+- ✅ All core functions (ethernet/wifi status, toggling)
+- ✅ Integration scenarios (connect/disconnect cycles)
+- ✅ Edge cases (rapid changes, idempotency)
+- ✅ Logging validation
+
+See [test/README.md](test/README.md) for detailed test documentation.
+
 ## Requirements
 
 - macOS 10.10+

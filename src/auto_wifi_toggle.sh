@@ -12,9 +12,6 @@
 WIFI_IFACE="en0"
 ETH_IFACE="en12"
 
-# How often to check connection status (in seconds)
-CHECK_INTERVAL=5
-
 # Log file location
 LOG_FILE="/tmp/wifi_toggle.log"
 
@@ -53,14 +50,8 @@ toggle_wifi() {
     fi
 }
 
-# ============================================================================
-# MAIN LOOP
-# ============================================================================
-
-log_message "🚀 WiFi Toggler daemon started (Wi-Fi: $WIFI_IFACE, Ethernet: $ETH_IFACE)"
-
-while true; do
-    eth_status=$(get_ethernet_status)
+handle_network_change() {
+    local eth_status=$(get_ethernet_status)
     
     if [ "$eth_status" = "active" ]; then
         # Ethernet is connected — ensure Wi-Fi is off
@@ -69,7 +60,30 @@ while true; do
         # Ethernet is disconnected — ensure Wi-Fi is on
         toggle_wifi "on"
     fi
+}
+
+# ============================================================================
+# MAIN EVENT LOOP
+# ============================================================================
+
+log_message "🚀 WiFi Toggler daemon started (Wi-Fi: $WIFI_IFACE, Ethernet: $ETH_IFACE)"
+log_message "📡 Monitoring network events in real-time (event-driven, no polling)..."
+
+# Check and set initial state
+handle_network_change
+
+# Monitor network state changes using scutil
+# -w watches for changes to the specified key
+# -t 0 means wait indefinitely (no timeout)
+# This triggers whenever ANY network interface state changes
+while true; do
+    # Wait for network state to change
+    scutil -w State:/Network/Global/IPv4 -t 0 >/dev/null 2>&1
     
-    sleep "$CHECK_INTERVAL"
+    # Network state changed - check Ethernet and toggle WiFi accordingly
+    handle_network_change
+    
+    # Small delay to avoid rapid toggling if multiple events fire
+    sleep 0.5
 done
 
